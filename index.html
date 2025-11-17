@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CampusFlow - Attendance</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginPage" class="centered">
+    <div class="card login-card">
+      <h1 class="brand">CampusFlow</h1>
+      <p class="muted">Enter PIN to continue</p>
+      <input id="pinInput" type="password" placeholder="Enter PIN (Admin / Teacher)" />
+      <div class="row gap">
+        <button onclick="login()">Login</button>
+        <button onclick="loadDemo()">Demo Data</button>
+      </div>
+      <p id="loginMsg" class="error"></p>
+      <p class="hint">Admin PIN: <b>1234</b> • Teacher PIN: <b>5678</b></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="brandLeft">
+        <div class="logoCircle">CF</div>
+        <div>
+          <h2>CampusFlow</h2>
+          <div class="muted small">Attendance Analyzer</div>
+        </div>
+      </div>
+
+      <div class="topRight">
+        <div id="roleBadge" class="badge">Role</div>
+        <button class="btn danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="nav">
+        <button class="navBtn" onclick="showPage('pageView')">View Students</button>
+        <button class="navBtn" onclick="showPage('pageAttendance')">Attendance</button>
+        <button class="navBtn" onclick="showPage('pageAdd')" id="navAddBtn">Add Student</button>
+        <button class="navBtn" onclick="exportSummary()">Export Summary CSV</button>
+        <button class="navBtn" onclick="exportFullHistory()">Export Full History CSV</button>
+      </nav>
+
+      <!-- Add Student (Admin only) -->
+      <section id="pageAdd" class="page hidden card">
+        <h3>Add Student</h3>
+        <div class="formRow">
+          <input id="addUrn" placeholder="URN (e.g. 2023001)" />
+          <input id="addName" placeholder="Full Name" />
+          <input id="addClass" placeholder="Class / Section" />
+        </div>
+        <div class="row gap">
+          <button onclick="addStudent()">Add Student</button>
+          <button onclick="clearAddForm()">Clear</button>
+        </div>
+        <p id="addMsg" class="muted"></p>
+      </section>
+
+      <!-- View Students -->
+      <section id="pageView" class="page card">
+        <h3>Students</h3>
+        <div class="row gap">
+          <input id="searchBox" placeholder="Search name or last 3 digits of URN" oninput="renderTable()" />
+          <select id="sortSelect" onchange="renderTable()">
+            <option value="urn">Sort by URN</option>
+            <option value="name">Sort by Name</option>
+            <option value="perc">Sort by Attendance % (desc)</option>
+          </select>
+        </div>
+
+        <table id="studentsTable">
+          <thead>
+            <tr><th>URN</th><th>Name</th><th>Class</th><th>Attendance %</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Attendance Page -->
+      <section id="pageAttendance" class="page card hidden">
+        <h3>Mark Attendance</h3>
+
+        <div class="formRow">
+          <select id="attendanceSelect"></select>
+          <input id="attendanceDate" type="date" />
+        </div>
+        <div class="row gap">
+          <button onclick="markPresent()">Mark Present</button>
+          <button onclick="markAbsent()">Mark Absent</button>
+        </div>
+
+        <h4>Recent Records</h4>
+        <ul id="recentList" class="list"></ul>
+      </section>
+
+      <!-- Student History Modal (simple section) -->
+      <section id="pageHistory" class="page card hidden">
+        <h3>Student History</h3>
+        <div id="historyHeader" class="muted"></div>
+        <table id="historyTable">
+          <thead><tr><th>Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">CampusFlow • Built for DCCN / DS Project</footer>
+
+  <script src="script.js"></script>
+  <!-- Add Student Form -->
+<div class="form-container">
+    <h2>Add New Student</h2>
+    <form id="studentForm">
+        <label>Student Name:</label>
+        <input type="text" id="studentName" required>
+
+        <label>URN (Last 3 digits only):</label>
+        <input type="number" id="studentURN" maxlength="3" required>
+
+        <label>Department:</label>
+        <input type="text" id="studentDept" required>
+
+        <button type="submit">Add Student</button>
+    </form>
+</div>
+
+<!-- Student Table -->
+<div class="table-container">
+    <h2>All Students</h2>
+    <table id="studentTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>URN</th>
+                <th>Department</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Students will appear here -->
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
